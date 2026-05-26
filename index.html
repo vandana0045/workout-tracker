@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>WORKOUT LOG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0a0a;--sf:#141414;--sf2:#1e1e1e;--sf3:#252525;
+  --ac:#e8ff3a;--ac2:#ff4d4d;--tx:#f0f0f0;--mu:#666;--bd:#2a2a2a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;overscroll-behavior:none;}
+body{display:flex;flex-direction:column;overflow:hidden;}
+
+.app{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(65px + var(--safe-bot));}
+.page{display:none;animation:fadeIn .22s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* HEADER */
+.header{padding:calc(var(--safe-top) + 16px) 16px 0;display:flex;align-items:flex-end;justify-content:space-between;}
+.ht{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;line-height:1;color:var(--ac);}
+.hd{font-size:11px;color:var(--mu);text-align:right;line-height:1.7;}
+
+/* STREAK */
+.streak-bar{margin:12px 16px;background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.s-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--ac);line-height:1;}
+.s-lbl{font-size:11px;color:var(--mu);margin-top:1px;}
+.s-dots{display:flex;gap:5px;margin-left:auto;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bd);}
+.dot.done{background:var(--ac);}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 16px 12px;}
+.sc{background:var(--sf);border:0.5px solid var(--bd);border-radius:12px;padding:12px;text-align:center;}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--tx);line-height:1;}
+.sn.ac{color:var(--ac);}
+.sl{font-size:10px;color:var(--mu);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;}
+
+/* SECTION LABEL */
+.section-lbl{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--mu);padding:0 16px;margin-bottom:8px;}
+
+/* FILTER TABS */
+.ftab-row{display:flex;margin:0 16px 12px;background:var(--sf);border-radius:10px;padding:3px;border:0.5px solid var(--bd);}
+.ftab{flex:1;padding:8px 4px;text-align:center;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--mu);transition:all .2s;}
+.ftab.active{background:var(--ac);color:#000;font-weight:700;}
+
+/* CHART */
+.chart-card{margin:0 16px 12px;background:var(--sf);border:0.5px solid var(--bd);border-radius:12px;padding:14px;}
+.chart-wrap{display:flex;align-items:flex-end;gap:4px;height:64px;margin-top:10px;}
+.cbw{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.cb{width:100%;border-radius:3px 3px 0 0;background:var(--sf3);transition:height .6s;}
+.cb.act{background:var(--ac);}
+.cl{font-size:9px;color:var(--mu);}
+
+/* WORKOUT CARDS */
+.wlist{padding:0 16px;}
+.wcard{background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;margin-bottom:10px;overflow:hidden;transition:border-color .2s;cursor:pointer;}
+.wcard:active{opacity:.88;}
+.wcard.open{border-color:var(--ac);}
+.wch{display:flex;align-items:center;gap:10px;padding:13px 14px;}
+.wi{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.wi.chest{background:#1a1000;}.wi.legs{background:#0a1200;}.wi.back{background:#00101a;}.wi.cardio{background:#1a0000;}.wi.shoulder{background:#100018;}
+.wn{font-weight:700;font-size:14px;line-height:1.3;}
+.wm{font-size:11px;color:var(--mu);margin-top:2px;}
+.wb{font-family:'Bebas Neue',sans-serif;font-size:12px;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+.badge-done{background:#1a2a00;color:var(--ac);}
+.badge-pr{background:#2a0000;color:var(--ac2);}
+.wdet{padding:0 14px 12px;border-top:0.5px solid var(--bd);display:none;}
+.wdet.show{display:block;}
+.exrow{display:flex;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--bd);gap:8px;}
+.exrow:last-child{border-bottom:none;}
+.exn{flex:1;font-size:12px;color:var(--mu);}
+.sp{font-size:11px;background:var(--sf3);color:var(--ac);padding:3px 8px;border-radius:20px;font-weight:500;}
+.sp.pr-s{background:#2a0000;color:var(--ac2);}
+.del-btn{margin-top:10px;width:100%;background:var(--sf3);border:0.5px solid var(--bd);color:var(--mu);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* ADD BUTTON */
+.add-wrap{padding:4px 16px 12px;}
+.add-btn{width:100%;background:var(--ac);color:#000;border:none;border-radius:12px;padding:15px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1.5px;cursor:pointer;transition:opacity .15s;}
+.add-btn:active{opacity:.8;}
+
+/* CALENDAR */
+.cal-header{padding:calc(var(--safe-top) + 16px) 16px 0;display:flex;align-items:center;justify-content:space-between;}
+.cal-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--ac);}
+.cal-nav{display:flex;align-items:center;gap:10px;margin:14px 16px 10px;}
+.cal-nav button{background:var(--sf);border:0.5px solid var(--bd);color:var(--tx);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;}
+.cal-nav button:active{opacity:.7;}
+.cal-month-lbl{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--ac);flex:1;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 12px;margin-bottom:12px;}
+.cal-day-hdr{text-align:center;font-size:10px;color:var(--mu);padding:5px 0;font-weight:500;}
+.cal-day{text-align:center;padding:8px 2px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--mu);position:relative;min-height:38px;}
+.cal-day.has-w{color:var(--tx);font-weight:500;}
+.cal-day.has-w::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--ac);position:absolute;bottom:3px;left:50%;transform:translateX(-50%);}
+.cal-day.today{background:var(--sf2);color:var(--ac);font-weight:700;}
+.cal-day.selected{background:var(--ac);color:#000;font-weight:700;}
+.cal-day.selected::after{background:#000;}
+.cal-day.other-m{opacity:.3;}
+.cal-detail{background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;margin:0 16px 14px;padding:14px;}
+.cal-detail h3{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--ac);margin-bottom:10px;letter-spacing:1px;}
+.cal-empty{color:var(--mu);font-size:13px;text-align:center;padding:16px 0;}
+.cal-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--bd);}
+.cal-item:last-child{border-bottom:none;}
+
+/* GOALS */
+.goal-header{padding:calc(var(--safe-top) + 16px) 16px 0;}
+.goal-add-card{background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;margin:12px 16px;padding:14px;}
+.goal-add-card h3{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--ac);margin-bottom:12px;letter-spacing:1px;}
+.goal-inp{width:100%;background:var(--sf2);border:0.5px solid var(--bd);border-radius:8px;padding:10px 12px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;margin-bottom:8px;}
+.goal-inp:focus{border-color:var(--ac);}
+.goal-inp-row{display:flex;gap:8px;margin-bottom:8px;}
+.goal-inp-row select,.goal-inp-row input{flex:1;background:var(--sf2);border:0.5px solid var(--bd);border-radius:8px;padding:10px 10px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.goal-inp-row select option{background:var(--sf2);}
+.goal-save-btn{width:100%;background:var(--ac);color:#000;border:none;border-radius:8px;padding:11px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;cursor:pointer;}
+.goal-save-btn:active{opacity:.8;}
+.gcard{background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;margin:0 16px 10px;padding:14px;}
+.g-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+.g-name{font-weight:700;font-size:14px;line-height:1.3;flex:1;margin-right:8px;}
+.g-pct{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--ac);}
+.g-sub{font-size:11px;color:var(--mu);margin-top:2px;}
+.g-bar-bg{width:100%;height:6px;background:var(--sf3);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+.g-bar{height:100%;border-radius:3px;background:var(--ac);transition:width .6s;}
+.g-bar.danger{background:var(--ac2);}
+.g-update{display:flex;gap:6px;align-items:center;}
+.g-update input{flex:1;background:var(--sf3);border:0.5px solid var(--bd);border-radius:8px;padding:8px 10px;color:var(--tx);font-size:12px;outline:none;font-family:'DM Sans',sans-serif;}
+.g-update input:focus{border-color:var(--ac);}
+.g-update-btn{background:var(--ac);border:none;border-radius:8px;padding:8px 14px;color:#000;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.g-del-btn{background:var(--sf3);border:0.5px solid var(--bd);border-radius:8px;padding:8px 12px;color:var(--mu);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* PROFILE */
+.prof-header{padding:calc(var(--safe-top) + 20px) 16px 0;text-align:center;}
+.prof-avatar{width:80px;height:80px;border-radius:50%;background:var(--sf2);border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;}
+.prof-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:var(--ac);}
+.prof-tag{font-size:12px;color:var(--mu);margin-bottom:16px;}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 16px 16px;}
+.psc{background:var(--sf);border:0.5px solid var(--bd);border-radius:12px;padding:12px;text-align:center;}
+.psn{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--ac);line-height:1;}
+.psl{font-size:10px;color:var(--mu);margin-top:3px;}
+.setting-card{background:var(--sf);border:0.5px solid var(--bd);border-radius:14px;margin:0 16px 12px;overflow:hidden;}
+.setting-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;color:var(--mu);padding:10px 14px 4px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:0.5px solid var(--bd);}
+.setting-row:last-child{border-bottom:none;}
+.sr-lbl{font-size:13px;font-weight:500;}
+.sr-val{font-size:13px;color:var(--mu);}
+.pr-input{background:var(--sf2);border:0.5px solid var(--bd);border-radius:6px;padding:6px 10px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;width:110px;text-align:right;outline:none;}
+.pr-input:focus{border-color:var(--ac);}
+.toggle{width:42px;height:24px;background:var(--sf3);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;border:0.5px solid var(--bd);}
+.toggle.on{background:var(--ac);border-color:var(--ac);}
+.toggle::after{content:'';width:18px;height:18px;background:#888;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;}
+.toggle.on::after{left:20px;background:#000;}
+.cat-bar-wrap{display:flex;align-items:center;gap:8px;}
+.cat-bar-bg{width:70px;height:4px;background:var(--sf3);border-radius:2px;overflow:hidden;}
+.cat-bar-fill{height:100%;border-radius:2px;background:var(--ac);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-bg.show{display:flex;animation:fadeIn .2s;}
+.modal{background:var(--sf);border-radius:20px 20px 0 0;width:100%;max-width:500px;padding:20px 18px calc(20px + var(--safe-bot));max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.modal-handle{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:0 auto 16px;}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:22px;margin-bottom:14px;color:var(--ac);}
+.fg{margin-bottom:10px;}
+.fg label{font-size:11px;color:var(--mu);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.fg input,.fg select{width:100%;background:var(--sf2);border:0.5px solid var(--bd);border-radius:10px;padding:11px 12px;color:var(--tx);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--ac);}
+.fg select option{background:var(--sf2);}
+.sets-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;}
+.sig{background:var(--sf3);border-radius:10px;padding:10px 8px;text-align:center;}
+.sig span{font-size:10px;color:var(--mu);display:block;margin-bottom:4px;}
+.sig input{width:100%;background:transparent;border:none;text-align:center;color:var(--tx);font-size:18px;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;padding:2px 0;outline:none;-webkit-appearance:none;}
+.sig-add{background:var(--sf3);border:0.5px dashed var(--bd);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:76px;cursor:pointer;}
+.mbtns{display:flex;gap:8px;margin-top:14px;}
+.btn-c{flex:1;background:var(--sf2);border:0.5px solid var(--bd);border-radius:10px;padding:13px;color:var(--mu);font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;}
+.btn-s{flex:2;background:var(--ac);border:none;border-radius:10px;padding:13px;color:#000;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;cursor:pointer;}
+.btn-s:active,.add-btn:active,.goal-save-btn:active{opacity:.8;}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--sf);border-top:0.5px solid var(--bd);display:flex;padding:8px 0 calc(8px + var(--safe-bot));z-index:100;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--mu);font-size:10px;transition:color .15s;padding:2px 0;}
+.ni.active{color:var(--ac);}
+.ni i{font-size:22px;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 0;color:var(--mu);font-size:13px;}
+.empty-state span{font-size:11px;display:block;margin-top:4px;}
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=number]{-moz-appearance:textfield;}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<!-- LOG PAGE -->
+<div class="page active" id="pg-log">
+  <div class="header">
+    <div><div class="ht">WORKOUT<br>LOG</div></div>
+    <div class="hd" id="hd"></div>
+  </div>
+  <div class="streak-bar">
+    <div style="font-size:26px;">🔥</div>
+    <div><div class="s-num" id="streak-n">7</div><div class="s-lbl">연속 운동일</div></div>
+    <div class="s-dots" id="s-dots"></div>
+  </div>
+  <div class="stats-row">
+    <div class="sc"><div class="sn ac" id="st-month">0</div><div class="sl">이번달</div></div>
+    <div class="sc"><div class="sn" id="st-vol">0kg</div><div class="sl">총 볼륨</div></div>
+    <div class="sc"><div class="sn" id="st-pr">0</div><div class="sl">이번주 PR</div></div>
+  </div>
+  <div class="chart-card">
+    <div class="section-lbl" style="padding:0;margin:0 0 4px;">주간 볼륨 (kg)</div>
+    <div class="chart-wrap" id="weekly-chart"></div>
+  </div>
+  <div class="ftab-row" id="log-tabs">
+    <div class="ftab active" data-filter="today" onclick="setLogTab(this)">오늘</div>
+    <div class="ftab" data-filter="week" onclick="setLogTab(this)">이번주</div>
+    <div class="ftab" data-filter="all" onclick="setLogTab(this)">전체</div>
+  </div>
+  <div class="section-lbl" id="list-lbl">TODAY'S WORKOUTS</div>
+  <div class="wlist" id="wlist"></div>
+  <div class="add-wrap"><button class="add-btn" onclick="openModal()">+ 운동 추가</button></div>
+</div>
+
+<!-- CALENDAR PAGE -->
+<div class="page" id="pg-cal">
+  <div class="cal-header">
+    <div class="ht">CALENDAR</div>
+  </div>
+  <div class="cal-nav">
+    <button onclick="calMove(-1)">&#8592;</button>
+    <div class="cal-month-lbl" id="cal-month-lbl"></div>
+    <button onclick="calMove(1)">&#8594;</button>
+  </div>
+  <div class="cal-grid" id="cal-grid"></div>
+  <div class="cal-detail" id="cal-detail"><div class="cal-empty">날짜를 선택하세요</div></div>
+</div>
+
+<!-- GOALS PAGE -->
+<div class="page" id="pg-goal">
+  <div class="goal-header"><div class="ht">GOALS</div></div>
+  <div class="goal-add-card">
+    <h3>새 목표 추가</h3>
+    <input class="goal-inp" type="text" id="goal-name-inp" placeholder="목표 이름 (예: 스쿼트 120kg 달성)" />
+    <div class="goal-inp-row">
+      <select id="goal-type-sel">
+        <option value="weight">무게 (kg)</option>
+        <option value="count">횟수 (회)</option>
+        <option value="days">일수 (일)</option>
+      </select>
+      <input type="number" id="goal-target-inp" placeholder="목표값" />
+    </div>
+    <button class="goal-save-btn" onclick="addGoal()">목표 추가</button>
+  </div>
+  <div class="section-lbl">진행 현황</div>
+  <div id="goal-list"></div>
+  <div style="height:8px;"></div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="pg-profile">
+  <div class="prof-header">
+    <div class="prof-avatar">💪</div>
+    <div class="prof-name" id="prof-name-disp">ATHLETE</div>
+    <div class="prof-tag" id="prof-tag-disp">열심히 훈련 중</div>
+  </div>
+  <div class="prof-stats">
+    <div class="psc"><div class="psn" id="prof-total">0</div><div class="psl">총 운동</div></div>
+    <div class="psc"><div class="psn" id="prof-streak">7</div><div class="psl">최장 스트릭</div></div>
+    <div class="psc"><div class="psn" id="prof-vol">0t</div><div class="psl">누적 볼륨</div></div>
+  </div>
+  <div class="section-lbl">프로필 설정</div>
+  <div class="setting-card">
+    <div class="setting-title">기본 정보</div>
+    <div class="setting-row">
+      <div class="sr-lbl">이름</div>
+      <input class="pr-input" id="prof-name-inp" value="ATHLETE" oninput="updateProfile()" />
+    </div>
+    <div class="setting-row">
+      <div class="sr-lbl">한마디</div>
+      <input class="pr-input" id="prof-tag-inp" value="열심히 훈련 중" oninput="updateProfile()" />
+    </div>
+    <div class="setting-row">
+      <div class="sr-lbl">체중 (kg)</div>
+      <input class="pr-input" id="prof-weight" type="number" value="75" />
+    </div>
+    <div class="setting-row">
+      <div class="sr-lbl">키 (cm)</div>
+      <input class="pr-input" id="prof-height" type="number" value="175" />
+    </div>
+  </div>
+  <div class="section-lbl">카테고리별 운동</div>
+  <div class="setting-card"><div id="cat-stats"></div></div>
+  <div class="section-lbl">알림 설정</div>
+  <div class="setting-card">
+    <div class="setting-row">
+      <div class="sr-lbl">운동 알림</div>
+      <button class="toggle on" id="tog-1" onclick="toggleBtn('tog-1')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="sr-lbl">주간 리포트</div>
+      <button class="toggle on" id="tog-2" onclick="toggleBtn('tog-2')"></button>
+    </div>
+    <div class="setting-row">
+      <div class="sr-lbl">PR 축하 알림</div>
+      <button class="toggle" id="tog-3" onclick="toggleBtn('tog-3')"></button>
+    </div>
+  </div>
+  <div style="height:16px;"></div>
+</div>
+
+</div><!-- end app -->
+
+<!-- NAV -->
+<div class="nav">
+  <div class="ni active" onclick="goPage('log',this)"><i class="ti ti-chart-bar"></i>기록</div>
+  <div class="ni" onclick="goPage('cal',this)"><i class="ti ti-calendar"></i>달력</div>
+  <div class="ni" onclick="goPage('goal',this)"><i class="ti ti-trophy"></i>목표</div>
+  <div class="ni" onclick="goPage('profile',this)"><i class="ti ti-user"></i>프로필</div>
+</div>
+
+<!-- ADD WORKOUT MODAL -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>운동 추가</h2>
+    <div class="fg">
+      <label>운동 종류</label>
+      <select id="ex-type" onchange="toggleCustom()">
+        <option>벤치프레스</option><option>스쿼트</option><option>데드리프트</option>
+        <option>풀업</option><option>숄더프레스</option><option>랫풀다운</option>
+        <option>런지</option><option>레그프레스</option><option>러닝</option>
+        <option>플랭크</option><option>직접 입력</option>
+      </select>
+    </div>
+    <div class="fg" id="custom-fg" style="display:none;">
+      <label>운동 이름</label>
+      <input type="text" id="custom-name" placeholder="이름 입력" />
+    </div>
+    <div class="fg">
+      <label>카테고리</label>
+      <select id="ex-cat">
+        <option value="chest">💪 가슴</option>
+        <option value="legs">🦵 하체</option>
+        <option value="back">🏋️ 등</option>
+        <option value="cardio">🏃 유산소</option>
+        <option value="shoulder">🎯 어깨</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>세트 기록 (무게kg / 횟수)</label>
+      <div class="sets-g" id="sets-g"></div>
+    </div>
+    <div class="fg">
+      <label>메모</label>
+      <input type="text" id="memo" placeholder="오늘의 컨디션, 특이사항..." />
+    </div>
+    <div class="fg">
+      <label>PR 달성?</label>
+      <select id="ex-pr">
+        <option value="0">아니오</option>
+        <option value="1">예 🏆 개인 최고 기록!</option>
+      </select>
+    </div>
+    <div class="mbtns">
+      <button class="btn-c" onclick="closeModal()">취소</button>
+      <button class="btn-s" onclick="saveWorkout()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const catIcon={chest:'💪',legs:'🦵',back:'🏋️',cardio:'🏃',shoulder:'🎯'};
+const catName={chest:'가슴',legs:'하체',back:'등',cardio:'유산소',shoulder:'어깨'};
+const wkLbl=['월','화','수','목','금','토','일'];
+
+let workouts=[
+  {id:1,name:'벤치프레스',cat:'chest',sets:[{w:80,r:8},{w:80,r:8},{w:85,r:6}],memo:'컨디션 굿',date:new Date(),pr:false},
+  {id:2,name:'인클라인 덤벨',cat:'chest',sets:[{w:30,r:12},{w:30,r:10},{w:32,r:8}],memo:'',date:new Date(),pr:true},
+  {id:3,name:'스쿼트',cat:'legs',sets:[{w:100,r:5},{w:100,r:5},{w:110,r:3}],memo:'PR 달성!',date:new Date(Date.now()-86400000),pr:true},
+  {id:4,name:'러닝',cat:'cardio',sets:[{w:0,r:30}],memo:'30분 완주',date:new Date(Date.now()-172800000),pr:false},
+  {id:5,name:'데드리프트',cat:'back',sets:[{w:120,r:5},{w:130,r:3},{w:140,r:1}],memo:'',date:new Date(Date.now()-259200000),pr:true},
+];
+let nextId=6, logFilter='today', calYear, calMonth, calSelected=null;
+let goals=[
+  {id:1,name:'이번달 20회 운동',type:'days',target:20,current:14},
+  {id:2,name:'스쿼트 120kg 달성',type:'weight',target:120,current:110},
+  {id:3,name:'총 볼륨 5000kg',type:'count',target:5000,current:3200},
+];
+let nextGoalId=4;
+let sets=[{w:'',r:''},{w:'',r:''},{w:'',r:''}];
+
+function isSameDay(a,b){
+  return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+}
+
+function init(){
+  const now=new Date();
+  calYear=now.getFullYear(); calMonth=now.getMonth();
+  document.getElementById('hd').innerHTML=
+    now.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+
+    '<br>'+['일','월','화','수','목','금','토'][now.getDay()]+'요일';
+  renderDots(); renderChart(); renderList(); renderGoals(); renderCatStats(); buildSetsGrid();
+}
+
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+name).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('app').scrollTop=0;
+  if(name==='cal') renderCal();
+  if(name==='profile') renderProfileStats();
+}
+
+function renderDots(){
+  const sd=document.getElementById('s-dots'); sd.innerHTML='';
+  for(let i=0;i<7;i++){const d=document.createElement('div');d.className='dot done';sd.appendChild(d);}
+}
+
+function renderChart(){
+  const wrap=document.getElementById('weekly-chart'); wrap.innerHTML='';
+  const now=new Date(), todayIdx=now.getDay()===0?6:now.getDay()-1;
+  const data=[0,0,0,0,0,0,0];
+  workouts.forEach(w=>{
+    const d=new Date(w.date), ws=new Date(now);
+    ws.setDate(now.getDate()-todayIdx);
+    if(d>=ws){const i=d.getDay()===0?6:d.getDay()-1; data[i]+=w.sets.reduce((s,st)=>s+(+st.w||0)*(+st.r||0),0);}
+  });
+  const max=Math.max(...data,1);
+  data.forEach((v,i)=>{
+    const pct=Math.round((v/max)*100);
+    const bw=document.createElement('div'); bw.className='cbw';
+    const bar=document.createElement('div'); bar.className='cb'+(i===todayIdx?' act':''); bar.style.height=(pct||4)+'%';
+    const day=document.createElement('div'); day.className='cl';
+    day.textContent=v>0?(Math.round(v/100)/10)+'t':wkLbl[i];
+    const dl=document.createElement('div'); dl.className='cl'; dl.textContent=wkLbl[i];
+    bw.append(bar,day); wrap.appendChild(bw);
+  });
+}
+
+function filtered(){
+  const now=new Date();
+  if(logFilter==='today') return workouts.filter(w=>isSameDay(w.date,now));
+  if(logFilter==='week'){const ws=new Date(now);ws.setDate(now.getDate()-now.getDay());return workouts.filter(w=>new Date(w.date)>=ws);}
+  return workouts;
+}
+
+function renderList(){
+  const list=document.getElementById('wlist'), data=filtered(); list.innerHTML='';
+  if(!data.length){list.innerHTML='<div class="empty-state">운동 기록이 없습니다<span>아래 버튼을 눌러 추가해보세요!</span></div>';return;}
+  data.forEach(w=>{
+    const vol=w.sets.reduce((s,st)=>s+(+st.w||0)*(+st.r||0),0);
+    const card=document.createElement('div'); card.className='wcard';
+    card.innerHTML=`
+      <div class="wch" onclick="toggleW(${w.id})">
+        <div class="wi ${w.cat}">${catIcon[w.cat]||'💪'}</div>
+        <div style="flex:1;">
+          <div class="wn">${w.name}</div>
+          <div class="wm">${w.sets.length}세트 · ${vol}kg · ${catName[w.cat]}</div>
+        </div>
+        <div class="wb ${w.pr?'badge-pr':'badge-done'}">${w.pr?'🏆 PR':'✓ 완료'}</div>
+      </div>
+      <div class="wdet" id="wd-${w.id}">
+        ${w.sets.map((s,i)=>`<div class="exrow"><div class="exn">세트 ${i+1}</div><div class="sp ${w.pr&&i===w.sets.length-1?'pr-s':''}">${s.w}kg × ${s.r}회</div></div>`).join('')}
+        ${w.memo?`<div style="margin-top:8px;font-size:12px;color:var(--mu);padding-top:8px;border-top:0.5px solid var(--bd);">📝 ${w.memo}</div>`:''}
+        <button class="del-btn" onclick="delW(${w.id})">삭제</button>
+      </div>`;
+    list.appendChild(card);
+  });
+  updateStats();
+}
+
+function toggleW(id){
+  const d=document.getElementById('wd-'+id), card=d.closest('.wcard'), show=!d.classList.contains('show');
+  document.querySelectorAll('.wdet').forEach(e=>e.classList.remove('show'));
+  document.querySelectorAll('.wcard').forEach(e=>e.classList.remove('open'));
+  if(show){d.classList.add('show'); card.classList.add('open');}
+}
+
+function delW(id){workouts=workouts.filter(w=>w.id!==id); renderList(); renderChart();}
+
+function updateStats(){
+  const now=new Date();
+  document.getElementById('st-month').textContent=workouts.filter(w=>new Date(w.date).getMonth()===now.getMonth()).length;
+  const allVol=workouts.reduce((s,w)=>s+w.sets.reduce((ss,st)=>ss+(+st.w||0)*(+st.r||0),0),0);
+  document.getElementById('st-vol').textContent=allVol>=1000?(Math.round(allVol/100)/10)+'t':allVol+'kg';
+  const ws=new Date(now); ws.setDate(now.getDate()-now.getDay());
+  document.getElementById('st-pr').textContent=workouts.filter(w=>w.pr&&new Date(w.date)>=ws).length;
+}
+
+function setLogTab(el){
+  document.querySelectorAll('#log-tabs .ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); logFilter=el.dataset.filter;
+  const lbl={today:"TODAY'S WORKOUTS",week:"THIS WEEK",all:"ALL WORKOUTS"};
+  document.getElementById('list-lbl').textContent=lbl[logFilter];
+  renderList();
+}
+
+function renderCal(){
+  const now=new Date();
+  document.getElementById('cal-month-lbl').textContent=`${calYear}년 ${calMonth+1}월`;
+  const grid=document.getElementById('cal-grid'); grid.innerHTML='';
+  ['일','월','화','수','목','금','토'].forEach(d=>{
+    const h=document.createElement('div'); h.className='cal-day-hdr'; h.textContent=d; grid.appendChild(h);
+  });
+  const first=new Date(calYear,calMonth,1), last=new Date(calYear,calMonth+1,0);
+  const startDay=first.getDay();
+  for(let i=0;i<startDay;i++){
+    const prev=new Date(calYear,calMonth,1-startDay+i);
+    const div=document.createElement('div'); div.className='cal-day other-m'; div.textContent=prev.getDate(); grid.appendChild(div);
+  }
+  for(let d=1;d<=last.getDate();d++){
+    const dt=new Date(calYear,calMonth,d);
+    const hasW=workouts.some(w=>isSameDay(new Date(w.date),dt));
+    const isTd=isSameDay(dt,now);
+    const isSel=calSelected&&isSameDay(dt,calSelected);
+    const div=document.createElement('div');
+    div.className='cal-day'+(hasW?' has-w':'')+(isTd?' today':'')+(isSel?' selected':'');
+    div.textContent=d;
+    div.onclick=()=>{calSelected=dt; renderCal(); renderCalDetail(dt);};
+    grid.appendChild(div);
+  }
+  const rem=(7-(last.getDay()+1)%7)%7;
+  for(let i=1;i<=rem;i++){const div=document.createElement('div'); div.className='cal-day other-m'; div.textContent=i; grid.appendChild(div);}
+  if(calSelected) renderCalDetail(calSelected);
+}
+
+function calMove(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  else if(calMonth<0){calMonth=11;calYear--;}
+  renderCal();
+}
+
+function renderCalDetail(dt){
+  const det=document.getElementById('cal-detail');
+  const ws=workouts.filter(w=>isSameDay(new Date(w.date),dt));
+  det.innerHTML=`<h3>${dt.getMonth()+1}월 ${dt.getDate()}일</h3>`;
+  if(!ws.length){det.innerHTML+=`<div class="cal-empty">이 날은 운동이 없습니다 😴</div>`;return;}
+  ws.forEach(w=>{
+    const vol=w.sets.reduce((s,st)=>s+(+st.w||0)*(+st.r||0),0);
+    det.innerHTML+=`<div class="cal-item"><div style="font-size:20px;">${catIcon[w.cat]}</div><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${w.name} ${w.pr?'🏆':''}</div><div style="font-size:11px;color:var(--mu);">${w.sets.length}세트 · ${vol}kg</div></div></div>`;
+  });
+}
+
+function renderGoals(){
+  const list=document.getElementById('goal-list'); list.innerHTML='';
+  if(!goals.length){list.innerHTML='<div class="empty-state" style="padding:20px 16px;">목표를 추가해보세요!</div>';return;}
+  goals.forEach(g=>{
+    const pct=Math.min(100,Math.round((g.current/g.target)*100));
+    const unit=g.type==='weight'?'kg':g.type==='days'?'일':'회';
+    const danger=pct<30;
+    const card=document.createElement('div'); card.className='gcard';
+    card.innerHTML=`
+      <div class="g-hdr">
+        <div><div class="g-name">${g.name}</div><div class="g-sub">${g.current} / ${g.target} ${unit}</div></div>
+        <div class="g-pct">${pct}%</div>
+      </div>
+      <div class="g-bar-bg"><div class="g-bar${danger?' danger':''}" style="width:${pct}%"></div></div>
+      <div class="g-update">
+        <input type="number" placeholder="진행값 추가" id="gp-${g.id}" />
+        <button class="g-update-btn" onclick="updateGoal(${g.id})">업데이트</button>
+        <button class="g-del-btn" onclick="delGoal(${g.id})">삭제</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function addGoal(){
+  const name=document.getElementById('goal-name-inp').value.trim();
+  const target=Number(document.getElementById('goal-target-inp').value);
+  const type=document.getElementById('goal-type-sel').value;
+  if(!name||!target)return;
+  goals.push({id:nextGoalId++,name,type,target,current:0});
+  document.getElementById('goal-name-inp').value='';
+  document.getElementById('goal-target-inp').value='';
+  renderGoals();
+}
+
+function updateGoal(id){
+  const inp=document.getElementById('gp-'+id);
+  const val=Number(inp.value); if(!val)return;
+  const g=goals.find(g=>g.id===id);
+  if(g){g.current=Math.min(g.target,g.current+val);}
+  renderGoals();
+}
+
+function delGoal(id){goals=goals.filter(g=>g.id!==id); renderGoals();}
+
+function updateProfile(){
+  document.getElementById('prof-name-disp').textContent=document.getElementById('prof-name-inp').value||'ATHLETE';
+  document.getElementById('prof-tag-disp').textContent=document.getElementById('prof-tag-inp').value||'열심히 훈련 중';
+}
+
+function renderProfileStats(){
+  document.getElementById('prof-total').textContent=workouts.length;
+  const vol=workouts.reduce((s,w)=>s+w.sets.reduce((ss,st)=>ss+(+st.w||0)*(+st.r||0),0),0);
+  document.getElementById('prof-vol').textContent=vol>=1000?(Math.round(vol/100)/10)+'t':vol+'kg';
+  renderCatStats();
+}
+
+function renderCatStats(){
+  const catCount={};
+  workouts.forEach(w=>{catCount[w.cat]=(catCount[w.cat]||0)+1;});
+  const wrap=document.getElementById('cat-stats'); wrap.innerHTML='';
+  if(!workouts.length){wrap.innerHTML='<div class="setting-row"><div class="sr-val">운동 기록이 없습니다</div></div>';return;}
+  Object.entries(catCount).forEach(([cat,cnt])=>{
+    const pct=Math.round((cnt/workouts.length)*100);
+    wrap.innerHTML+=`<div class="setting-row"><div class="sr-lbl">${catIcon[cat]} ${catName[cat]}</div><div class="cat-bar-wrap"><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%"></div></div><div class="sr-val">${cnt}회</div></div></div>`;
+  });
+}
+
+function toggleBtn(id){document.getElementById(id).classList.toggle('on');}
+
+function buildSetsGrid(){
+  const g=document.getElementById('sets-g'); g.innerHTML='';
+  sets.forEach((s,i)=>{
+    const div=document.createElement('div'); div.className='sig';
+    div.innerHTML=`<span>세트 ${i+1}</span><input type="number" placeholder="무게(kg)" value="${s.w}" oninput="sets[${i}].w=this.value" style="margin-bottom:4px;" /><input type="number" placeholder="횟수" value="${s.r}" oninput="sets[${i}].r=this.value" />`;
+    g.appendChild(div);
+  });
+  const addDiv=document.createElement('div'); addDiv.className='sig-add'; addDiv.onclick=addSet;
+  addDiv.innerHTML='<span style="font-size:24px;color:var(--mu);">+</span>';
+  g.appendChild(addDiv);
+}
+
+function addSet(){sets.push({w:'',r:''}); buildSetsGrid();}
+
+function toggleCustom(){
+  document.getElementById('custom-fg').style.display=document.getElementById('ex-type').value==='직접 입력'?'block':'none';
+}
+
+function openModal(){
+  sets=[{w:'',r:''},{w:'',r:''},{w:'',r:''}];
+  buildSetsGrid();
+  document.getElementById('modal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function saveWorkout(){
+  const typeEl=document.getElementById('ex-type');
+  const name=typeEl.value==='직접 입력'?document.getElementById('custom-name').value.trim():typeEl.value;
+  if(!name)return;
+  const validSets=sets.filter(s=>s.r);
+  if(!validSets.length)return;
+  const cat=document.getElementById('ex-cat').value.replace(/[^a-z]/g,'');
+  const memo=document.getElementById('memo').value;
+  const isPR=document.getElementById('ex-pr').value==='1';
+  workouts.unshift({id:nextId++,name,cat,sets:validSets.map(s=>({w:Number(s.w)||0,r:Number(s.r)})),memo,date:new Date(),pr:isPR});
+  closeModal();
+  document.getElementById('memo').value='';
+  document.getElementById('ex-pr').value='0';
+  document.getElementById('custom-name').value='';
+  renderList(); renderChart(); renderCatStats();
+}
+
+init();
+</script>
+</body>
+</html>
